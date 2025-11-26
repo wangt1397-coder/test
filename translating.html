@@ -1,0 +1,3584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>翻译任务管理与进程监控</title>
+    <meta name="i18n" content="languageCode">
+    <script src="../js/i18n-helper.js"></script>
+    <script src="../js/vue.global.js"></script>
+    <style>
+        /* 样式部分保持不变，与之前相同 */
+        :root {
+            --primary-ai-management: #ff7e5f;
+            --secondary-ai-management: #feb47b;
+            --background-ai-management: #f8f4f0;
+            --card-bg-ai-management: #ffffff;
+            --text-primary-ai-management: #4a4a4a;
+            --text-secondary-ai-management: #7a7a7a;
+            --border-ai-management: #e8e2d9;
+            --success-ai-management: #4CAF50;
+            --warning-ai-management: #FF9800;
+            --error-ai-management: #F44336;
+            --info-ai-management: #2196F3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background-color: var(--background-ai-management);
+            color: var(--text-primary-ai-management);
+            line-height: 1.6;
+            padding: 0;
+            min-width: 900px;
+        }
+
+        .container-ai-management {
+            display: flex;
+            padding: 20px;
+            gap: 20px;
+            min-width: 860px;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .form-section-ai-management {
+            flex: 0 0 400px;
+            background: var(--card-bg-ai-management);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border-ai-management);
+            position: sticky;
+            top: 20px;
+            height: calc(100vh - 40px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .form-section-ai-management h2 {
+            background: linear-gradient(135deg, var(--primary-ai-management), var(--secondary-ai-management));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 25px;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .form-content-ai-management {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .form-body-ai-management {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .form-group-ai-management {
+            margin-bottom: 20px;
+        }
+
+        .form-group-ai-management label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-primary-ai-management);
+        }
+
+        .form-control-ai-management {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-ai-management);
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background-color: var(--card-bg-ai-management);
+        }
+
+        .form-control-ai-management:focus {
+            outline: none;
+            border-color: var(--primary-ai-management);
+            box-shadow: 0 0 0 2px rgba(255, 126, 95, 0.2);
+        }
+
+        .button-group-ai-management {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn-ai-management {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .btn-primary-ai-management {
+            background: linear-gradient(135deg, var(--primary-ai-management), var(--secondary-ai-management));
+            color: white;
+        }
+
+        .btn-secondary-ai-management {
+            background: transparent;
+            border: 1px solid var(--border-ai-management);
+            color: var(--text-secondary-ai-management);
+        }
+
+        .btn-ai-management:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .list-section-ai-management {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .list-header-ai-management {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-bottom: 4px;
+            position: sticky;
+            top: 0;
+            background-color: var(--background-ai-management);
+            padding: 10px 0;
+            z-index: 10;
+        }
+
+        .filter-search-container-ai-management {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            width: 100%;
+            justify-content: flex-end;
+        }
+
+        .filter-container-ai-management {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search-input-ai-management {
+            padding: 12px 15px;
+            border: 1px solid var(--border-ai-management);
+            border-radius: 12px;
+            background-color: var(--card-bg-ai-management);
+            color: var(--text-primary-ai-management);
+            font-size: 14px;
+            flex: 1;
+            transition: all 0.3s;
+            min-width: 0;
+        }
+
+        .search-input-ai-management:focus {
+            outline: none;
+            border-color: var(--primary-ai-management);
+            box-shadow: 0 0 0 2px rgba(255, 126, 95, 0.2);
+        }
+
+        .task-list-container-ai-management {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .task-card-ai-management {
+            background: var(--card-bg-ai-management);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border-ai-management);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .task-card-ai-management:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .task-header-ai-management {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .task-title-ai-management {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary-ai-management);
+        }
+
+        .task-status-ai-management {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot-ai-management {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .status-active-ai-management {
+            background-color: var(--success-ai-management);
+        }
+
+        .status-inactive-ai-management {
+            background-color: var(--warning-ai-management);
+        }
+
+        .status-completed-ai-management {
+            background-color: var(--info-ai-management);
+        }
+
+        /* Numeric status specific classes */
+        .status-not-started-ai-management { /* 0 */
+            background-color: #9E9E9E;
+        }
+        .status-translating-ai-management { /* 1 */
+            background-color: var(--warning-ai-management);
+        }
+        .status-paused-ai-management { /* 3 */
+            background-color: #bdbdbd;
+        }
+        .status-uploading-ai-management { /* 4 */
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+        }
+        .status-upload-failed-ai-management { /* 5 */
+            background-color: var(--error-ai-management);
+        }
+
+        .task-info-ai-management {
+            color: var(--text-secondary-ai-management);
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .task-progress-container {
+            margin-top: 10px;
+            margin-bottom: 15px;
+        }
+
+        .task-progress-bar {
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .task-progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(135deg, var(--primary-ai-management), var(--secondary-ai-management));
+            transition: width 0.5s ease;
+        }
+
+        .task-progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-secondary-ai-management);
+            margin-top: 5px;
+        }
+
+        .task-stats-ai-management {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item-ai-management {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-item-ai-management span {
+            display: block;
+        }
+
+        .stat-label-ai-management {
+            font-size: 12px;
+            color: var(--text-secondary-ai-management);
+        }
+
+        .stat-value-ai-management {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary-ai-management);
+        }
+
+        .progress-ai-management {
+            color: var(--success-ai-management);
+        }
+
+        .task-actions-ai-management {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: flex-end
+        }
+
+        .task-actions-ai-management .btn-ai-management {
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+
+        .btn-danger-ai-management {
+            background-color: var(--error-ai-management);
+            color: white;
+        }
+
+        .btn-info-ai-management {
+            background-color: var(--info-ai-management);
+            color: white;
+        }
+
+        .btn-success-ai-management {
+            background-color: var(--success-ai-management);
+            color: white;
+        }
+
+        .btn-warning-ai-management {
+            background-color: var(--warning-ai-management);
+            color: white;
+        }
+
+        .tooltip {
+            position: fixed;
+            background-color: #2c3e50;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            z-index: 10000;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s ease-in-out;
+            max-width: 300px;
+            min-width: 160px;
+            word-wrap: break-word;
+            word-break: break-word;
+            line-height: 1.5;
+            text-align: left;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tooltip.visible {
+            opacity: 1;
+        }
+
+        .tooltip::before {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: #2c3e50;
+        }
+
+        .tooltip-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            margin-left: 6px;
+            background-color: var(--primary-ai-management);
+            color: white;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: help;
+            flex-shrink: 0;
+            transition: transform 0.2s;
+        }
+
+        .tooltip-icon:hover {
+            transform: scale(1.1);
+        }
+
+        [data-tooltip] {
+            cursor: help;
+        }
+
+        /* 自定义确认对话框样式 */
+        .custom-confirm-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .custom-confirm-modal.show {
+            display: flex;
+        }
+
+        .confirm-dialog {
+            background-color: var(--card-bg-ai-management);
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-ai-management);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .confirm-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--text-primary-ai-management);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .confirm-title i {
+            color: var(--error-ai-management);
+            font-size: 24px;
+        }
+
+        .confirm-message {
+            color: var(--text-secondary-ai-management);
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .confirm-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+
+        .confirm-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 15px;
+        }
+
+        .confirm-cancel {
+            background-color: var(--background-ai-management);
+            color: var(--text-secondary-ai-management);
+            border: 1px solid var(--border-ai-management);
+        }
+
+        .confirm-delete {
+            background-color: var(--error-ai-management);
+            color: white;
+        }
+
+        .confirm-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 组合搜索输入框样式 */
+        .combo-search {
+            position: relative;
+            width: 100%;
+        }
+
+        .combo-search-input {
+            width: 100%;
+            padding: 12px 40px 12px 15px;
+            border: 1px solid var(--border-ai-management);
+            border-radius: 12px;
+            font-size: 16px;
+            background-color: var(--card-bg-ai-management);
+            transition: all 0.3s;
+        }
+
+        .combo-search-input:focus {
+            outline: none;
+            border-color: var(--primary-ai-management);
+            box-shadow: 0 0 0 2px rgba(255, 126, 95, 0.2);
+        }
+
+        .combo-search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary-ai-management);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .combo-search-icon.active {
+            transform: translateY(-50%) rotate(180deg);
+        }
+
+        .combo-search-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background-color: var(--card-bg-ai-management);
+            border: 1px solid var(--border-ai-management);
+            border-radius: 8px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            z-index: 100;
+            max-height: 250px;
+            overflow-y: auto;
+            margin-top: 5px;
+        }
+
+        .combo-search-dropdown.show {
+            display: block;
+        }
+
+        .combo-search-item {
+            padding: 12px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border-ai-management);
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .combo-search-item:hover {
+            background-color: var(--background-ai-management);
+        }
+
+        .combo-search-item:last-child {
+            border-bottom: none;
+        }
+
+        .combo-search-item.selected {
+            background-color: rgba(255, 126, 95, 0.1);
+            color: var(--primary-ai-management);
+            font-weight: 600;
+        }
+
+        .combo-search-item.selected::after {
+            content: "✓";
+            color: var(--primary-ai-management);
+            font-weight: bold;
+            margin-left: 5px;
+        }
+
+        .selected-terms {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .term-tag {
+            background-color: var(--primary-ai-management);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .term-tag .remove-term {
+            cursor: pointer;
+            font-weight: bold;
+            padding-left: 5px;
+        }
+
+        .term-tag .remove-term:hover {
+            color: #ffcccc;
+        }
+
+        /* 任务详情编辑区域 */
+        .task-details-ai-management {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-ai-management);
+            display: none;
+        }
+
+        .task-details-ai-management.show {
+            display: block;
+        }
+
+        .task-details-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--text-primary-ai-management);
+        }
+
+        .task-details-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .task-details-form .form-group-ai-management {
+            margin-bottom: 15px;
+        }
+
+        .task-details-form .form-group-ai-management.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .task-details-actions {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        /* 修复复选框样式 - 确保始终可见 */
+        .checkbox-group-ai-management {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 10px 0;
+            position: relative;
+        }
+
+        .checkbox-group-ai-management input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--primary-ai-management);
+            opacity: 1 !important;
+            position: relative;
+            z-index: 10;
+            flex-shrink: 0;
+            display: block !important;
+            visibility: visible !important;
+        }
+
+        .checkbox-group-ai-management label {
+            margin-bottom: 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* 术语表名称输入框样式 */
+        .glossary-name-container {
+            display: none;
+            margin-top: 10px;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .glossary-name-container.show {
+            display: block;
+        }
+
+        /* 状态筛选组合搜索样式 */
+        .status-filter-container {
+            position: relative;
+            width: 200px;
+        }
+
+        .status-filter-input {
+            width: 100%;
+            padding: 12px 40px 12px 15px;
+            border: 1px solid var(--border-ai-management);
+            border-radius: 12px;
+            font-size: 14px;
+            background-color: var(--card-bg-ai-management);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .status-filter-input:focus {
+            outline: none;
+            border-color: var(--primary-ai-management);
+            box-shadow: 0 0 0 2px rgba(255, 126, 95, 0.2);
+        }
+
+        .status-filter-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary-ai-management);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .status-filter-icon.active {
+            transform: translateY(-50%) rotate(180deg);
+        }
+
+        .status-filter-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background-color: var(--card-bg-ai-management);
+            border: 1px solid var(--border-ai-management);
+            border-radius: 8px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            z-index: 100;
+            max-height: 250px;
+            overflow-y: auto;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .status-filter-dropdown.show {
+            display: block;
+        }
+
+        .status-filter-item {
+            padding: 12px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border-ai-management);
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .status-filter-item:hover {
+            background-color: var(--background-ai-management);
+        }
+
+        .status-filter-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-filter-item.selected {
+            background-color: rgba(255, 126, 95, 0.1);
+            color: var(--primary-ai-management);
+            font-weight: 600;
+        }
+
+        .status-filter-item.selected::after {
+            content: "✓";
+            color: var(--primary-ai-management);
+            font-weight: bold;
+            margin-left: 5px;
+        }
+
+        /* 已选文件显示区域 - 调整到按钮下方 */
+        .selected-files-container {
+            margin-top: 15px;
+            margin-bottom: 15px;
+            display: none;
+            position: relative;
+            border: 1px solid var(--border-ai-management);
+            border-radius: 12px;
+            padding: 15px;
+            background-color: var(--card-bg-ai-management);
+            transition: all 0.3s;
+        }
+
+        .selected-files-container.show {
+            display: block;
+        }
+
+        .selected-files-container:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .selected-files-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-primary-ai-management);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* 已选文件网格布局 */
+        .selected-files-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        /* 文件项样式 - 优化布局 */
+        .selected-file-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(255, 126, 95, 0.05), rgba(254, 180, 123, 0.05));
+            border: 1px solid rgba(255, 126, 95, 0.15);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .selected-file-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 126, 95, 0.15);
+            border-color: rgba(255, 126, 95, 0.3);
+        }
+
+        .selected-file-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-ai-management), var(--secondary-ai-management));
+            opacity: 0.7;
+        }
+
+        .file-icon {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--primary-ai-management), var(--secondary-ai-management));
+            color: white;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .file-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .file-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary-ai-management);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--text-secondary-ai-management);
+        }
+
+        .file-type {
+            padding: 2px 6px;
+            background: rgba(255, 126, 95, 0.1);
+            color: var(--primary-ai-management);
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .file-status {
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-translated {
+            background-color: rgba(46, 204, 113, 0.15);
+            color: #27ae60;
+        }
+
+        .status-translating {
+            background-color: rgba(243, 156, 18, 0.15);
+            color: #d35400;
+        }
+
+        .status-not-translated {
+            background-color: rgba(231, 76, 60, 0.15);
+            color: #c0392b;
+        }
+
+        .remove-file-btn {
+            background: none;
+            border: none;
+            color: var(--error-ai-management);
+            cursor: pointer;
+            font-size: 16px;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            opacity: 0.7;
+        }
+
+        .remove-file-btn:hover {
+            background-color: var(--error-ai-management);
+            color: white;
+            transform: scale(1.1);
+            opacity: 1;
+        }
+
+        .expand-files-icon {
+            cursor: pointer;
+            color: var(--text-secondary-ai-management);
+            font-size: 18px;
+            transition: color 0.3s, transform 0.3s;
+            opacity: 1;
+            position: absolute;
+            right: 15px;
+            top: 15px;
+        }
+
+        .expand-files-icon:hover {
+            color: var(--primary-ai-management);
+            transform: scale(1.1);
+        }
+
+        /* 文件类型图标映射 */
+        .file-icon.pdf { background: linear-gradient(135deg, #FF6B6B, #FF8E8E); }
+        .file-icon.docx { background: linear-gradient(135deg, #4ECDC4, #66D9D9); }
+        .file-icon.xlsx { background: linear-gradient(135deg, #45B7D1, #67C8E2); }
+        .file-icon.pptx { background: linear-gradient(135deg, #FFA07A, #FFB896); }
+        .file-icon.txt { background: linear-gradient(135deg, #95E1D3, #AAE8DC); }
+        .file-icon.img { background: linear-gradient(135deg, #FDCB6E, #FFD880); }
+        .file-icon.default { background: linear-gradient(135deg, #A29BFE, #B8B4FF); }
+
+        /* 空状态样式 */
+        .files-empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-secondary-ai-management);
+        }
+
+        .files-empty-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+            opacity: 0.5;
+        }
+
+        .files-empty-text {
+            font-size: 14px;
+        }
+
+        /* 滚动条优化 */
+        .selected-files-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .selected-files-list::-webkit-scrollbar-track {
+            background: transparent;
+            border-radius: 2px;
+        }
+
+        .selected-files-list::-webkit-scrollbar-thumb {
+            background: var(--border-ai-management);
+            border-radius: 2px;
+        }
+
+        .selected-files-list::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary-ai-management);
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .selected-files-list {
+                grid-template-columns: 1fr;
+                max-height: 150px;
+            }
+
+            .selected-file-item {
+                padding: 10px;
+            }
+
+            .file-icon {
+                width: 32px;
+                height: 32px;
+                font-size: 14px;
+            }
+
+            .file-name {
+                font-size: 13px;
+            }
+        }
+
+        /* 用户术语区域样式 */
+        .user-terms-container {
+            margin-top: 15px;
+            margin-bottom: 15px;
+            display: none;
+            position: relative;
+            border: 1px solid var(--border-ai-management);
+            border-radius: 12px;
+            padding: 15px;
+            background-color: var(--card-bg-ai-management);
+            transition: all 0.3s;
+        }
+
+        .user-terms-container.show {
+            display: block;
+        }
+
+        .user-terms-container:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .user-terms-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-primary-ai-management);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .user-terms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            max-height: 70px;
+            overflow-y: auto;
+        }
+
+        .user-term-pair {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: rgba(255, 126, 95, 0.05);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 126, 95, 0.1);
+        }
+
+        .user-term-pair:hover {
+            background: rgba(255, 126, 95, 0.05);
+            transform: none;
+        }
+
+        .user-term-original,
+        .user-term-translation {
+            flex: 1;
+        }
+
+        .user-term-text {
+            font-size: 14px;
+            color: var(--text-primary-ai-management);
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .user-term-original .user-term-text {
+            font-weight: 600;
+        }
+
+        .user-term-arrow {
+            color: var(--primary-ai-management);
+            font-size: 16px;
+            align-self: center;
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .user-term-pair:hover .user-term-arrow {
+            transform: none;
+        }
+
+        .expand-terms-icon {
+            cursor: pointer;
+            color: var(--text-secondary-ai-management);
+            font-size: 18px;
+            transition: color 0.3s, transform 0.3s;
+            opacity: 1;
+            position: absolute;
+            right: 15px;
+            top: 15px;
+        }
+
+        .expand-terms-icon:hover {
+            color: var(--primary-ai-management);
+            transform: scale(1.1);
+        }
+
+        /* 用户术语弹窗样式 */
+        .user-terms-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .user-terms-modal.show {
+            display: flex;
+        }
+
+        .user-terms-modal-container {
+            background-color: var(--card-bg-ai-management);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-ai-management);
+            width: 90%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-terms-modal-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid var(--border-ai-management);
+            background-color: var(--card-bg-ai-management);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-terms-modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-ai-management), var(--secondary-ai-management));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .close-user-terms-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary-ai-management);
+            transition: color 0.3s;
+        }
+
+        .close-user-terms-btn:hover {
+            color: var(--primary-ai-management);
+        }
+
+        .user-terms-modal-body {
+            padding: 25px 30px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .user-terms-modal-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .user-terms-modal-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .user-term-pair-modal {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            background: rgba(255, 126, 95, 0.05);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 126, 95, 0.1);
+        }
+
+        .user-term-pair-modal:hover {
+            background: rgba(255, 126, 95, 0.05);
+            transform: none;
+        }
+
+        .user-term-original-modal,
+        .user-term-translation-modal {
+            flex: 1;
+        }
+
+        .user-term-text-modal {
+            font-size: 16px;
+            color: var(--text-primary-ai-management);
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .user-term-original-modal .user-term-text-modal {
+            font-weight: 600;
+        }
+
+        .user-term-arrow-modal {
+            color: var(--primary-ai-management);
+            font-size: 20px;
+            align-self: center;
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .user-term-pair-modal:hover .user-term-arrow-modal {
+            transform: none;
+        }
+
+        /* 已选文件弹窗样式 */
+        .selected-files-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .selected-files-modal.show {
+            display: flex;
+        }
+
+        .selected-files-modal-container {
+            background-color: var(--card-bg-ai-management);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-ai-management);
+            width: 90%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .selected-files-modal-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid var(--border-ai-management);
+            background-color: var(--card-bg-ai-management);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .selected-files-modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-ai-management), var(--secondary-ai-management));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .close-selected-files-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary-ai-management);
+            transition: color 0.3s;
+        }
+
+        .close-selected-files-btn:hover {
+            color: var(--primary-ai-management);
+        }
+
+        .selected-files-modal-body {
+            padding: 25px 30px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        /* 已选文件网格布局 */
+        .selected-files-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        /* 为移动端适配，当屏幕较小时改为两列或一列 */
+        @media (max-width: 768px) {
+            .selected-files-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .selected-files-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .selected-file-item-modal {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            border-radius: 8px;
+            background-color: rgba(255, 126, 95, 0.05);
+            border: 1px solid rgba(255, 126, 95, 0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .selected-file-item-modal:hover {
+            background-color: rgba(255, 126, 95, 0.1);
+            transform: translateX(3px);
+        }
+
+        .selected-file-info-modal {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex: 1;
+        }
+
+        .selected-file-name-modal {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-primary-ai-management);
+            min-width: 136px;
+        }
+
+        .selected-file-status-modal {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* 文件详情提示框样式 */
+        .file-detail-tooltip {
+            position: absolute;
+            background-color: #2c3e50;
+            color: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            z-index: 10000;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s ease-in-out;
+            max-width: 300px;
+            min-width: 200px;
+            word-wrap: break-word;
+            word-break: break-word;
+            line-height: 1.5;
+            text-align: left;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .file-detail-tooltip.visible {
+            opacity: 1;
+        }
+
+        .file-detail-tooltip::before {
+            content: '';
+            position: absolute;
+            top: -6px;
+            left: 20px;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-bottom-color: #2c3e50;
+        }
+
+        .file-detail-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .file-detail-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .file-detail-label {
+            color: #bdc3c7;
+            font-weight: 500;
+            font-size: 12px;
+            min-width: 80px;
+        }
+
+        .file-detail-value {
+            color: white;
+            font-weight: 600;
+            font-size: 12px;
+            text-align: right;
+            flex: 1;
+            margin-left: 15px;
+        }
+
+        /* 翻译进程弹窗样式 */
+        .translation-progress-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 80%;
+            height: 100%;
+            background-color: var(--background-ai-management);
+            z-index: 2000;
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+            transform: translateX(100%);
+            transition: transform 0.3s ease-out;
+            overflow: hidden;
+        }
+
+        .translation-progress-modal.show {
+            display: block;
+            transform: translateX(0);
+        }
+
+        .translation-progress-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid var(--border-ai-management);
+            background-color: var(--card-bg-ai-management);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .translation-progress-title {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-ai-management), var(--secondary-ai-management));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .close-progress-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary-ai-management);
+            transition: color 0.3s;
+        }
+
+        .close-progress-btn:hover {
+            color: var(--primary-ai-management);
+        }
+
+        .translation-progress-body {
+            padding: 30px;
+            height: calc(100% - 80px);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .translation-progress-section {
+            width: 100%;
+        }
+
+        .translation-progress {
+            margin-bottom: 0;
+            padding: 25px;
+            background-color: var(--card-bg-ai-management);
+            border-radius: 16px;
+            border: 1px solid var(--border-ai-management);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .progress-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary-ai-management);
+        }
+
+        .progress-stats {
+            font-size: 16px;
+            color: var(--text-secondary-ai-management);
+            font-weight: 500;
+        }
+
+        .progress-bar-container {
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-segments {
+            display: flex;
+            height: 100%;
+            width: 100%;
+        }
+
+        .progress-segment {
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-segment.translated {
+            background-color: var(--success-ai-management);
+        }
+
+        .progress-segment.translating {
+            background-color: var(--warning-ai-management);
+        }
+
+        .progress-segment.not-translated {
+            background-color: var(--error-ai-management);
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: var(--text-secondary-ai-management);
+        }
+
+        .progress-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .progress-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .translated {
+            background-color: var(--success-ai-management);
+        }
+
+        .translating {
+            background-color: var(--warning-ai-management);
+        }
+
+        .not-translated {
+            background-color: var(--error-ai-management);
+        }
+
+        /* 翻译进程弹窗遮罩层 */
+        .translation-progress-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1999;
+            opacity: 0;
+            transition: opacity 0.3s ease-out;
+        }
+
+        .translation-progress-overlay.show {
+            display: block;
+            opacity: 1;
+        }
+
+        /* 隐藏滚动条 */
+        .form-body-ai-management::-webkit-scrollbar,
+        .task-list-container-ai-management::-webkit-scrollbar,
+        .combo-search-dropdown::-webkit-scrollbar,
+        .selected-files-list::-webkit-scrollbar,
+        .translation-progress-body::-webkit-scrollbar,
+        .user-terms-grid::-webkit-scrollbar,
+        .selected-files-modal-body::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .form-body-ai-management::-webkit-scrollbar-track,
+        .task-list-container-ai-management::-webkit-scrollbar-track,
+        .combo-search-dropdown::-webkit-scrollbar-track,
+        .selected-files-list::-webkit-scrollbar-track,
+        .user-terms-grid::-webkit-scrollbar-track,
+        .translation-progress-body::-webkit-scrollbar-track,
+        .selected-files-modal-body::-webkit-scrollbar-track {
+            background: var(--background-ai-management);
+            border-radius: 3px;
+        }
+
+        .form-body-ai-management::-webkit-scrollbar-thumb,
+        .task-list-container-ai-management::-webkit-scrollbar-thumb,
+        .combo-search-dropdown::-webkit-scrollbar-thumb,
+        .selected-files-list::-webkit-scrollbar-thumb,
+        .user-terms-grid::-webkit-scrollbar-thumb,
+        .translation-progress-body::-webkit-scrollbar-thumb,
+        .selected-files-modal-body::-webkit-scrollbar-thumb {
+            background: var(--border-ai-management);
+            border-radius: 3px;
+        }
+
+        .form-body-ai-management::-webkit-scrollbar-thumb:hover,
+        .task-list-container-ai-management::-webkit-scrollbar-thumb:hover,
+        .combo-search-dropdown::-webkit-scrollbar-thumb:hover,
+        .selected-files-list::-webkit-scrollbar-thumb:hover,
+        .user-terms-grid::-webkit-scrollbar-thumb:hover,
+        .translation-progress-body::-webkit-scrollbar-thumb:hover,
+        .selected-files-modal-body::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary-ai-management);
+        }
+
+        /* 翻译进程监控样式 */
+        .progress-monitor-container {
+            display: flex;
+            height: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        /* 左侧进程列表 */
+        .progress-sidebar {
+            width: 380px;
+            background: rgba(255, 255, 255, 0.95);
+            border-right: 1px solid #e8e2d9;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+        }
+
+        .progress-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+        }
+
+        .progress-item {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .progress-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-item.active {
+            border-color: #ff7e5f;
+            background: linear-gradient(135deg, rgba(255, 126, 95, 0.05), rgba(254, 180, 123, 0.05));
+        }
+
+        .progress-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .progress-item-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #4a4a4a;
+        }
+
+        .progress-item-status {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .progress-item-file {
+            font-size: 14px;
+            color: #7a7a7a;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .file-icon-small {
+            width: 14px;
+            height: 14px;
+            fill: #ff7e5f;
+        }
+
+        .mini-progress {
+            background: #e8e2d9;
+            height: 4px;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+
+        .mini-progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #ff7e5f, #feb47b);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-item-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #9a9a9a;
+        }
+
+        /* 右侧内容区域 */
+        .progress-content-area {
+            flex: 1;
+            background: #f8f4f0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .progress-content-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+            padding-top: 0;
+        }
+
+        /* 详细内容样式 */
+        .translation-content {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .translation-content h4 {
+            font-size: 16px;
+            color: #4a4a4a;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .translation-text {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #5a5a5a;
+            white-space: pre-wrap;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f8f4f0;
+            border-radius: 8px;
+        }
+
+        /* 滚动条样式 */
+        .translation-text::-webkit-scrollbar,
+        .progress-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .translation-text::-webkit-scrollbar-track,
+        .progress-list::-webkit-scrollbar-track {
+            background: #e8e2d9;
+            border-radius: 3px;
+        }
+
+        .translation-text::-webkit-scrollbar-thumb,
+        .progress-list::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #ff7e5f, #feb47b);
+            border-radius: 3px;
+        }
+
+        /* 状态样式 */
+        .status-translating {
+            background: linear-gradient(135deg, #ff7e5f, #feb47b);
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        /* 生成术语颜色样式 */
+        .generate-terms-yes {
+            color: #4CAF50 !important;
+        }
+
+        .generate-terms-no {
+            color: var(--error-ai-management);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1024px) {
+            .progress-sidebar {
+                width: 320px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .progress-monitor-container {
+                flex-direction: column;
+                border-radius: 0;
+                height: auto;
+                min-height: 100vh;
+            }
+
+            .progress-sidebar {
+                width: 100%;
+                height: 40vh;
+            }
+
+            .progress-content-area {
+                height: 60vh;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 0;
+                min-width: 800px;
+            }
+
+            .container-ai-management {
+                padding: 10px;
+                gap: 15px;
+                min-width: 780px;
+                height: 100vh;
+                box-sizing: border-box;
+            }
+
+            .form-section-ai-management {
+                flex: 0 0 350px;
+                padding: 20px;
+                position: relative;
+                top: 0;
+            }
+
+            .task-card-ai-management {
+                padding: 20px;
+            }
+
+            .task-stats-ai-management {
+                gap: 15px;
+            }
+
+            .task-actions-ai-management {
+                flex-wrap: wrap;
+            }
+
+            .tooltip {
+                max-width: 240px;
+                font-size: 12px;
+                padding: 8px 12px;
+            }
+
+            .tooltip-icon {
+                width: 16px;
+                height: 16px;
+                font-size: 10px;
+            }
+
+            .confirm-dialog {
+                padding: 20px;
+                max-width: 400px;
+            }
+
+            .confirm-title {
+                font-size: 20px;
+            }
+
+            .filter-search-container-ai-management {
+                flex-direction: column;
+                gap: 10px;
+                width: 100%;
+            }
+
+            .search-input-ai-management {
+                width: 100%;
+            }
+
+            .status-filter-container {
+                width: 100%;
+            }
+
+            .task-details-actions {
+                justify-content: flex-end;
+                flex-wrap: nowrap;
+            }
+
+            .task-details-actions .btn-ai-management {
+                flex-shrink: 0;
+                min-width: auto;
+            }
+
+            /* 移动端翻译进程弹窗样式 */
+            .translation-progress-modal {
+                width: 95%;
+            }
+
+            /* 移动端已选文件弹窗样式 */
+            .selected-files-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            /* 移动端用户术语样式 */
+            .user-terms-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .form-section-ai-management {
+                flex: 0 0 300px;
+                padding: 15px;
+            }
+
+            .container-ai-management {
+                min-width: 680px;
+                height: 100vh;
+                box-sizing: border-box;
+            }
+
+            /* 移动端已选文件弹窗样式 */
+            .selected-files-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div id="app"></div>
+
+<script type="module">
+    const { createApp, ref, reactive, computed, watch, onMounted } = Vue;
+
+    // 组合式函数：工具提示
+    function useTooltip() {
+        const showTooltip = (event, text) => {
+            const tooltip = document.getElementById('global-tooltip');
+            if (!tooltip || !text) return;
+
+            tooltip.textContent = text;
+            tooltip.classList.add('visible');
+
+            const rect = event.target.getBoundingClientRect();
+            const tooltipWidth = tooltip.offsetWidth;
+            const tooltipHeight = tooltip.offsetHeight;
+
+            let top = rect.top - tooltipHeight - 8;
+            let left = rect.left + (rect.width - tooltipWidth) / 2;
+
+            if (top < 10) {
+                top = rect.bottom + 8;
+            }
+
+            if (left < 10) {
+                left = 10;
+            } else if (left + tooltipWidth > window.innerWidth - 10) {
+                left = window.innerWidth - tooltipWidth - 10;
+            }
+
+            tooltip.style.top = top + 'px';
+            tooltip.style.left = left + 'px';
+        };
+
+        const hideTooltip = () => {
+            const tooltip = document.getElementById('global-tooltip');
+            if (tooltip) {
+                tooltip.classList.remove('visible');
+            }
+        };
+
+        return { showTooltip, hideTooltip };
+    }
+
+    // 组合式函数：任务管理
+    function useTaskManager() {
+        // 从后端获取任务列表（可能是字符串形式的 JSON）
+        let translatingTasks = [];
+        try {
+            if (window && window.TranslatingController && typeof window.TranslatingController.getTranslatingTasks === 'function') {
+                translatingTasks = window.TranslatingController.getTranslatingTasks();
+            }
+        } catch (e) {
+            // 如果获取失败，保留 tasks 为空数组
+            window.ShowMessageController && window.ShowMessageController.showErrorMessage && window.ShowMessageController.showErrorMessage('获取翻译任务失败：' + (e.message || e));
+            translatingTasks = [];
+        }
+        try {
+            if (typeof translatingTasks === 'string') {
+                translatingTasks = JSON.parse(translatingTasks);
+            }
+        } catch (e) {
+            window.ShowMessageController.showErrorMessage('解析翻译任务失败：' + e.message);
+            translatingTasks = [];
+        }
+
+        // 辅助函数：语言码转换 (示例实现，可根据实际 i18n 扩展)
+        function mapLanguage(code) {
+            if (!code) return '';
+            const map = {
+                'zh-CN': '中文 (简体)',
+                'zh-TW': '中文 (繁體)',
+                'en-US': '英语',
+                'ja-JP': '日语',
+                'fr-FR': '法语'
+            };
+            return map[code] || code;
+        }
+
+        // 辅助函数：将后端 numeric status 转换为前端状态（active/inactive/completed）
+        function mapStatus(statusNum) {
+            // 0=未开始,1=进行中,2=完成,3=未处理完成/暂停,4=上传中,5=上传失败
+            switch (Number(statusNum)) {
+                case 1: return 'active';
+                case 2: return 'completed';
+                case 4: return 'active'; // 上传中视为进行中
+                default: return 'inactive';
+            }
+        }
+
+        // 辅助函数：文件转换
+        function mapFiles(taskId, filePathStr, translatedFiles = [], processInfoStr) {
+            let filePaths = [];
+            try {
+                if (filePathStr) filePaths = JSON.parse(filePathStr);
+            } catch (e) {
+                // 如果不是 JSON 或解析失败，则退回到简单字符串包裹
+                if (Array.isArray(filePathStr)) filePaths = filePathStr;
+                else if (typeof filePathStr === 'string' && filePathStr) filePaths = [filePathStr];
+            }
+
+            let processInfo = {};
+            try {
+                if (processInfoStr) processInfo = JSON.parse(processInfoStr);
+            } catch (e) {
+                processInfo = {};
+            }
+
+            const filesMap = {};
+            // 先处理 translatedFiles 数组
+            if (Array.isArray(translatedFiles)) {
+                translatedFiles.forEach((f, idx) => {
+                    const name = f.fileName || '';
+                    filesMap[name] = {
+                        id: `${taskId}-${idx}`,
+                        name: name,
+                        path: (filePaths[idx] && filePaths[idx]) || '',
+                        type: name.split('.').pop() || 'default',
+                        folderName: '',
+                        translationStatus: mapFileStatus(f.status),
+                        hasImages: '未知'
+                    };
+                });
+            }
+
+            // 然后合并 filePaths / processInfo 中的信息，优先使用 parsed info
+            filePaths.forEach((p, i) => {
+                const fileName = p.split('\\').pop().split('/').pop();
+                if (!filesMap[fileName]) {
+                    const proc = processInfo[p] || {};
+                    filesMap[fileName] = {
+                        id: `${taskId}-fp-${i}`,
+                        name: proc.fileName ? (proc.fileName.split('\\').pop().split('/').pop()) : fileName,
+                        path: p,
+                        type: (fileName && fileName.split('.').pop()) || 'default',
+                        folderName: '',
+                        translationStatus: mapFileStatus(proc.status),
+                        hasImages: '未知'
+                    };
+                } else {
+                    // 补充 path 或其它信息
+                    if (!filesMap[fileName].path) filesMap[fileName].path = p;
+                    const proc = processInfo[p] || {};
+                    if (proc.status !== undefined) filesMap[fileName].translationStatus = mapFileStatus(proc.status);
+                }
+            });
+
+            return Object.values(filesMap);
+        }
+
+        function mapFileStatus(statusNum) {
+            switch (Number(statusNum)) {
+                case 1: return '翻译中';
+                case 2: return '已翻译';
+                default: return '未翻译';
+            }
+        }
+
+        // 主转换：后端任务 -> 前端任务
+        function toFrontendTask(btask) {
+            const id = btask.id || (Math.random() * 100000) | 0;
+            const progressBase = Number(btask.translationProgress);
+            return {
+                id,
+                name: btask.taskName || btask.name || ('任务-' + id),
+                terms: Array.isArray(btask.termList) ? btask.termList.map(t => t.sourceText || t.original || '').filter(Boolean) : [],
+                targetLanguage: mapLanguage(btask.targetLang || btask.targetLanguage),
+                processCount: btask.processCount || 0,
+                status: mapStatus(btask.status),
+                statusCode: Number(btask.status),
+                statusLabel: ({0:'未开始',1:'进行中',2:'完成',3:'暂停',4:'上传中',5:'上传失败'})[btask.status] || '',
+                progress: Math.round((progressBase || 0) * 100),
+                totalWords: btask.totalWords || 0,
+                translatedWords: btask.translatedWords || 0,
+                createdAt: btask.createTime || '',
+                updateTime: btask.updateTime || '',
+                deadline: btask.deadline || '',
+                generateTerms: !!btask.generateTermTable,
+                glossaryName: btask.glossaryName || '',
+                selectedFiles: mapFiles(id, btask.filePath, btask.translatedFiles, btask.processInfo),
+                userTerms: Array.isArray(btask.termList) ? btask.termList.map(t => ({ original: t.sourceText || t.original || '', translation: t.targetText || t.target || '' })) : []
+            };
+        }
+
+        const tasks = ref(Array.isArray(translatingTasks) ? translatingTasks.map(toFrontendTask) : []);
+
+        const currentFilter = ref("all");
+        const currentSearch = ref("");
+        const pendingDeleteId = ref(null);
+
+        const filteredTasks = computed(() => {
+            let filtered = tasks.value;
+
+            if (currentFilter.value !== "all") {
+                // 支持数字状态码 (0..5) 或旧的 string 状态 (active/inactive/completed)
+                const numericFilter = Number(currentFilter.value);
+                if (!Number.isNaN(numericFilter)) {
+                    filtered = filtered.filter(task => Number(task.statusCode) === numericFilter);
+                } else {
+                    filtered = filtered.filter(task => task.status === currentFilter.value);
+                }
+            }
+
+            if (currentSearch.value) {
+                filtered = filtered.filter(task =>
+                    task.name.toLowerCase().includes(currentSearch.value.toLowerCase())
+                );
+            }
+
+            return filtered;
+        });
+
+        function mapNumericToString(n) {
+            switch (Number(n)) {
+                case 0: return 'inactive'; // 未开始
+                case 1: return 'active'; // 进行中
+                case 2: return 'completed'; // 完成
+                case 3: return 'inactive'; // 暂停 -> treated as inactive in UI
+                case 4: return 'active'; // 上传中 -> treat as active
+                case 5: return 'inactive'; // 上传失败 -> treated as inactive
+                default: return 'inactive';
+            }
+        }
+
+        const toggleTaskStatus = (id) => {
+            const task = tasks.value.find(t => t.id === id);
+            if (!task) return;
+
+            const code = Number(task.statusCode || 0);
+            // Toggle between 1 (进行中) and 3 (暂停) or 0 (未开始)
+            if (code === 1) {
+                task.statusCode = 3; // 暂停
+                task.status = mapNumericToString(3);
+            } else if (code === 3 || code === 0 || code === 5) {
+                task.statusCode = 1; // 激活/继续进行
+                task.status = mapNumericToString(1);
+            } else if (code === 2) {
+                // 若已完成，重新激活并调整进度
+                task.statusCode = 1;
+                task.status = mapNumericToString(1);
+                task.progress = 90;
+            } else if (code === 4) {
+                // 上传中：设为暂停
+                task.statusCode = 3;
+                task.status = mapNumericToString(3);
+            } else {
+                // 其它情况使用字符串状态切换作为后备
+                if (task.status === 'active') task.status = 'inactive';
+                else task.status = 'active';
+            }
+        };
+
+        const deleteTask = (id) => {
+            const taskIndex = tasks.value.findIndex(t => t.id === id);
+            if (taskIndex === -1) return;
+
+            tasks.value.splice(taskIndex, 1);
+        };
+
+        const saveTaskEdit = (id, updatedTask) => {
+            const taskIndex = tasks.value.findIndex(t => t.id === id);
+            if (taskIndex === -1) return;
+
+            tasks.value[taskIndex] = { ...tasks.value[taskIndex], ...updatedTask };
+        };
+
+        const addTask = (newTask) => {
+            const id = tasks.value.length > 0 ? Math.max(...tasks.value.map(t => t.id)) + 1 : 1;
+            tasks.value.push({
+                id,
+                status: 'active',
+                statusCode: 1,
+                progress: 0,
+                totalWords: 0,
+                translatedWords: 0,
+                createdAt: new Date().toISOString().split('T')[0],
+                deadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                ...newTask
+            });
+        };
+
+        return {
+            tasks,
+            currentFilter,
+            currentSearch,
+            pendingDeleteId,
+            filteredTasks,
+            toggleTaskStatus,
+            deleteTask,
+            saveTaskEdit,
+            addTask
+        };
+    }
+
+    // 组合式函数：翻译进程
+    function useTranslationProgress() {
+        const translationProcesses = ref([
+            {
+                id: 1,
+                title: "文档翻译 #001",
+                fileName: "商业合同.docx",
+                fileSize: "2.3 MB",
+                totalPages: 45,
+                currentPage: 31,
+                progress: 68,
+                status: "translating",
+                translatedWords: 1247,
+                remainingWords: 586,
+                estimatedTime: "12分钟",
+                content: `第31页 - 第3段`
+            },
+            {
+                id: 2,
+                title: "技术手册翻译 #002",
+                fileName: "AI系统用户手册.pdf",
+                fileSize: "5.8 MB",
+                totalPages: 128,
+                currentPage: 44,
+                progress: 34,
+                status: "translating",
+                translatedWords: 3892,
+                remainingWords: 7564,
+                estimatedTime: "45分钟",
+                content: `第44页 - 第5章：机器学习算法配置`
+            }
+        ]);
+
+        const selectedProcessId = ref(1);
+
+        const selectedProcess = computed(() => {
+            return translationProcesses.value.find(p => p.id === selectedProcessId.value);
+        });
+
+        const selectProcess = (id) => {
+            selectedProcessId.value = id;
+        };
+
+        return {
+            translationProcesses,
+            selectedProcessId,
+            selectedProcess,
+            selectProcess
+        };
+    }
+
+    // 组合式函数：术语和语言
+    function useTermsAndLanguages() {
+        const languageCodesStr = window.languageController.getLanguageCodes(); // e.g. '["zh-CN","en-US","ja-JP",...]'
+        const languageCodes = JSON.parse(languageCodesStr);
+        const languageOptions = ref(
+            languageCodes.map(code => ({
+                code,
+                name: window.i18n.get("languageCode." + code) || code
+            }))
+        );
+
+        const availableTermsStr = window.TranslatingController.getAvailableTerms();
+        const userFavoriteTermsStr = window.systemTermsController.getUserFavoriteSummaries();
+        const availableTerms = JSON.parse(availableTermsStr); // [{id, name}, ...]
+        const userFavoriteTerms = JSON.parse(userFavoriteTermsStr); // [{id, name}, ...]
+        const termMap = new Map();
+        availableTerms.forEach(term => termMap.set(term.id, term));
+        userFavoriteTerms.forEach(term => {
+            if (!termMap.has(term.id)) {
+                termMap.set(term.id, term);
+            }
+        });
+        const termOptions = ref(Array.from(termMap.values()));
+
+
+
+        const selectedTerms = ref([]);
+        const currentLanguage = ref("");
+
+        const addTerm = (term) => {
+            if (!selectedTerms.value.includes(term)) {
+                selectedTerms.value.push(term);
+            }
+        };
+
+        const removeTerm = (term) => {
+            const index = selectedTerms.value.indexOf(term);
+            if (index > -1) {
+                selectedTerms.value.splice(index, 1);
+            }
+        };
+
+        return {
+            termOptions,
+            languageOptions,
+            selectedTerms,
+            currentLanguage,
+            addTerm,
+            removeTerm
+        };
+    }
+
+    // 组件：任务卡片
+    const TaskCard = {
+        template: `
+          <div class="task-card-ai-management">
+            <div class="task-header-ai-management">
+              <div class="task-title-ai-management">{{ task.name }}</div>
+              <div class="task-status-ai-management">
+                <span class="status-dot-ai-management" :class="statusClass"></span>
+                <span>{{ statusText }}</span>
+              </div>
+            </div>
+            <div class="task-info-ai-management">
+              <div class="task-progress-container">
+                <div><strong>翻译进度:</strong> {{ task.progress }}%</div>
+                <div class="task-progress-bar">
+                  <div class="task-progress-fill" :style="{ width: task.progress + '%' }"></div>
+                </div>
+              </div>
+              <div class="selected-files-container" v-if="task.selectedFiles && task.selectedFiles.length > 0" :class="{ show: true }">
+                <div class="selected-files-title">
+                  <span class="title-text">
+                    已选文件<span class="tooltip-icon" @mouseover="showTooltip($event, '点击放大图标查看文件详情')" @mouseout="hideTooltip">?</span>
+                  </span>
+                  <span class="expand-files-icon" @click="$emit('show-task-files', task)">⛶</span>
+                </div>
+                <div class="selected-files-list">
+                  <div v-if="task.selectedFiles.length === 0" class="files-empty-state">
+                    <div class="files-empty-icon">📄</div>
+                    <div class="files-empty-text">暂无已选文件</div>
+                  </div>
+                  <div v-else class="selected-file-item" v-for="file in task.selectedFiles" :key="file.id">
+<!--                    <div :class="['file-icon', getFileIconClass(file.type)]">-->
+<!--                      {{ getFileIcon(file.type) }}-->
+<!--                    </div>-->
+                    <div class="file-info">
+                      <div class="file-name" :title="file.name">{{ file.name }}</div>
+                      <div class="file-meta">
+                        <span class="file-type">{{ getFileTypeText(file.type) }}</span>
+                        <span class="file-status" :class="translationStatusClasses[file.translationStatus]">
+                          {{ translationStatusMap[file.translationStatus] }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="user-terms-container" v-if="task.userTerms && task.userTerms.length > 0" :class="{ show: true }">
+                <div class="user-terms-title">
+                  <span class="title-text">
+                    用户术语<span class="tooltip-icon" @mouseover="showTooltip($event, '点击放大图标查看文件详情')" @mouseout="hideTooltip">?</span>
+                  </span>
+                  <span class="expand-terms-icon" @click="$emit('show-task-terms', task)">⛶</span>
+                </div>
+                <div class="user-terms-grid">
+                  <div class="user-term-pair" v-for="term in task.userTerms.slice(0, 5)" :key="term.original">
+                    <div class="user-term-original">
+                      <div class="user-term-text">{{ term.original }}</div>
+                    </div>
+                    <div class="user-term-arrow">→</div>
+                    <div class="user-term-translation">
+                      <div class="user-term-text">{{ term.translation }}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="task-stats-ai-management">
+              <div class="stat-item-ai-management">
+                <span class="stat-label-ai-management">目标语言</span>
+                <span class="stat-value-ai-management">{{ task.targetLanguage }}</span>
+              </div>
+              <div class="stat-item-ai-management">
+                <span class="stat-label-ai-management">翻译进程</span>
+                <span class="stat-value-ai-management">{{ task.processCount }}</span>
+              </div>
+              <div class="stat-item-ai-management">
+                <span class="stat-label-ai-management">生成术语</span>
+                <span class="stat-value-ai-management" :class="{ 'generate-terms-yes': task.generateTerms, 'generate-terms-no': !task.generateTerms }">
+                  {{ task.generateTerms ? '是' : '否' }}
+                </span>
+              </div>
+              <div class="stat-item-ai-management">
+                <span class="stat-label-ai-management">文件数量</span>
+                <span class="stat-value-ai-management">{{ task.selectedFiles ? task.selectedFiles.length : 0 }}</span>
+              </div>
+            </div>
+            <div class="task-actions-ai-management">
+              <button class="btn-ai-management" :class="toggleButtonClass" @click="$emit('toggle-status', task.id)">{{ toggleButtonText }}</button>
+              <button class="btn-ai-management btn-info-ai-management" @click="toggleDetails">{{ detailsButtonText }}</button>
+              <button class="btn-ai-management btn-info-ai-management" @click="$emit('show-progress', task.id)">翻译进程</button>
+              <button class="btn-ai-management btn-danger-ai-management" @click="$emit('delete-task', task)">删除</button>
+            </div>
+            <div class="task-details-ai-management" :id="'details-' + task.id" :class="{ show: showDetails }">
+              <div class="task-details-title">任务详情</div>
+              <form class="task-details-form" :id="'details-form-' + task.id">
+                <div class="form-group-ai-management full-width">
+                  <label for="'task-name-edit-' + task.id">
+                    任务名称
+                    <span class="tooltip-icon" @mouseover="showTooltip($event, '修改任务的名称，使其更符合当前内容')" @mouseout="hideTooltip">?</span>
+                  </label>
+                  <input type="text" :id="'task-name-edit-' + task.id" class="form-control-ai-management" v-model="editTask.name" required>
+                </div>
+                <div class="form-group-ai-management">
+                  <label for="'process-count-edit-' + task.id">
+                    翻译进程数量
+                    <span class="tooltip-icon" @mouseover="showTooltip($event, '设置翻译任务的并发进程数量')" @mouseout="hideTooltip">?</span>
+                  </label>
+                  <input type="number" :id="'process-count-edit-' + task.id" class="form-control-ai-management"
+                         v-model.number="editTask.processCount" min="1" max="20" :disabled="task.status === 'inactive'">
+                </div>
+                <div class="form-group-ai-management full-width" v-if="task.generateTerms">
+                  <label>
+                    术语表名称
+                    <span class="tooltip-icon" @mouseover="showTooltip($event, '为生成的术语表设置一个描述性名称')" @mouseout="hideTooltip">?</span>
+                  </label>
+                  <input type="text" :id="'glossary-name-edit-' + task.id" class="form-control-ai-management" v-model="editTask.glossaryName" placeholder="输入术语表名称">
+                </div>
+                <div class="form-group-ai-management">
+                  <label>
+                    已选术语
+                    <span class="tooltip-icon" @mouseover="showTooltip($event, '当前任务使用的专业术语')" @mouseout="hideTooltip">?</span>
+                  </label>
+                  <div class="selected-terms" :id="'selected-terms-edit-' + task.id">
+                    <span class="term-tag" v-for="term in task.terms" :key="term">{{ term }}</span>
+                  </div>
+                </div>
+                <div class="task-details-actions">
+                  <button type="button" class="btn-ai-management btn-secondary-ai-management" @click="cancelEdit">取消</button>
+                  <button type="button" class="btn-ai-management btn-primary-ai-management" @click="saveEdit">保存更改</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        `,
+        props: {
+            task: {
+                type: Object,
+                required: true
+            }
+        },
+        setup(props, { emit }) {
+            const { showTooltip, hideTooltip } = useTooltip();
+
+            const showDetails = ref(false);
+            const editTask = reactive({ ...props.task });
+
+            const statusClass = computed(() => {
+                const code = Number(props.task.statusCode);
+                switch (code) {
+                    case 0: return 'status-not-started-ai-management';
+                    case 1: return 'status-translating-ai-management';
+                    case 2: return 'status-completed-ai-management';
+                    case 3: return 'status-paused-ai-management';
+                    case 4: return 'status-uploading-ai-management';
+                    case 5: return 'status-upload-failed-ai-management';
+                    default: return 'status-inactive-ai-management';
+                }
+            });
+
+            const statusText = computed(() => {
+                const code = Number(props.task.statusCode);
+                switch (code) {
+                    case 0: return '未开始';
+                    case 1: return '进行中';
+                    case 2: return '已完成';
+                    case 3: return '暂停';
+                    case 4: return '上传中';
+                    case 5: return '上传失败';
+                    default: return props.task.statusLabel || '未知状态';
+                }
+            });
+
+            const toggleButtonText = computed(() => {
+                const code = Number(props.task.statusCode);
+                switch (code) {
+                    case 1: return '暂停任务';
+                    case 2: return '重新激活';
+                    default: return '激活任务';
+                }
+            });
+
+            const toggleButtonClass = computed(() => {
+                const code = Number(props.task.statusCode);
+                switch (code) {
+                    case 1: return 'btn-warning-ai-management';
+                    case 2: return 'btn-success-ai-management';
+                    case 4: return 'btn-warning-ai-management';
+                    case 5: return 'btn-danger-ai-management';
+                    default: return 'btn-success-ai-management';
+                }
+            });
+
+            const detailsButtonText = computed(() => {
+                return showDetails.value ? '收起详情' : '查看详情';
+            });
+
+            const translationStatusMap = {
+                "已翻译": "翻译完成",
+                "翻译中": "正在翻译",
+                "未翻译": "等待翻译"
+            };
+
+            const translationStatusClasses = {
+                "已翻译": "status-translated",
+                "翻译中": "status-translating",
+                "未翻译": "status-not-translated"
+            };
+
+            // 获取文件图标类名
+            const getFileIconClass = (fileType) => {
+                const typeMap = {
+                    'pdf': 'pdf',
+                    'doc': 'docx',
+                    'docx': 'docx',
+                    'xlsx': 'xlsx',
+                    'xls': 'xlsx',
+                    'pptx': 'pptx',
+                    'ppt': 'pptx',
+                    'txt': 'txt',
+                    'jpg': 'img',
+                    'jpeg': 'img',
+                    'png': 'img',
+                    'gif': 'img'
+                };
+                return typeMap[fileType] || 'default';
+            };
+
+            // 获取文件图标
+            const getFileIcon = (fileType) => {
+                const iconMap = {
+                    'pdf': '📕',
+                    'doc': '📘',
+                    'docx': '📘',
+                    'xlsx': '📊',
+                    'xls': '📊',
+                    'pptx': '📑',
+                    'ppt': '📑',
+                    'txt': '📄',
+                    'jpg': '🖼',
+                    'jpeg': '🖼',
+                    'png': '🖼',
+                    'gif': '🖼'
+                };
+                return iconMap[fileType] || '📁';
+            };
+
+            // 获取文件类型文本
+            const getFileTypeText = (fileType) => {
+                const typeMap = {
+                    'pdf': 'PDF',
+                    'doc': 'Word',
+                    'docx': 'Word',
+                    'xlsx': 'Excel',
+                    'xls': 'Excel',
+                    'pptx': 'PowerPoint',
+                    'ppt': 'PowerPoint',
+                    'txt': 'Text',
+                    'jpg': 'Image',
+                    'jpeg': 'Image',
+                    'png': 'Image',
+                    'gif': 'Image'
+                };
+                return typeMap[fileType] || 'File';
+            };
+
+            const toggleDetails = () => {
+                showDetails.value = !showDetails.value;
+            };
+
+            const cancelEdit = () => {
+                showDetails.value = false;
+                Object.assign(editTask, props.task);
+            };
+
+            const saveEdit = () => {
+                emit('save-edit', props.task.id, editTask);
+                showDetails.value = false;
+            };
+
+            return {
+                showDetails,
+                editTask,
+                statusClass,
+                statusText,
+                toggleButtonText,
+                toggleButtonClass,
+                detailsButtonText,
+                translationStatusMap,
+                translationStatusClasses,
+                showTooltip,
+                hideTooltip,
+                getFileIconClass,
+                getFileIcon,
+                getFileTypeText,
+                toggleDetails,
+                cancelEdit,
+                saveEdit
+            };
+        }
+    };
+
+    // 组件：任务列表
+    const TaskList = {
+        template: `
+          <section class="list-section-ai-management">
+            <div class="list-header-ai-management">
+              <div class="filter-search-container-ai-management">
+                <div class="filter-container-ai-management">
+                  <div class="status-filter-container" id="status-filter-container">
+                    <input type="text" class="status-filter-input" id="status-filter-input" :value="getStatusText(currentFilter)" readonly @click="showStatusDropdown = !showStatusDropdown">
+                    <span class="status-filter-icon" @click="showStatusDropdown = !showStatusDropdown">▼</span>
+                    <div class="status-filter-dropdown" id="status-filter-dropdown" v-show="showStatusDropdown">
+                      <div class="status-filter-item"
+                           v-for="status in statusOptions"
+                           :key="status.value"
+                           :class="{ selected: currentFilter === status.value }"
+                           @click="setFilter(status.value)">
+                        {{ status.text }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <input type="text" class="search-input-ai-management" id="task-search" placeholder="搜索任务名称..." v-model="currentSearch">
+              </div>
+            </div>
+            <div class="task-list-container-ai-management" id="task-list-container-ai-management">
+              <div v-if="filteredTasks.length === 0" class="task-card-ai-management">暂无符合条件的翻译任务。</div>
+              <TaskCard
+                  v-for="task in filteredTasks"
+                  :key="task.id"
+                  :task="task"
+                  @toggle-status="toggleTaskStatus"
+                  @delete-task="showConfirmDialog"
+                  @show-details="toggleTaskDetails"
+                  @save-edit="saveTaskEdit"
+                  @show-progress="showTranslationProgress"
+                  @show-task-files="showTaskSelectedFiles"
+                  @show-task-terms="showTaskUserTerms" />
+            </div>
+          </section>
+        `,
+        components: {
+            TaskCard
+        },
+        setup(props, { emit }) {
+            const { currentFilter, currentSearch, filteredTasks, toggleTaskStatus, deleteTask, saveTaskEdit } = useTaskManager();
+
+            const showStatusDropdown = ref(false);
+
+            const statusOptions = [
+                { value: 'all', text: '全部状态' },
+                { value: '0', text: '未开始' },
+                { value: '1', text: '进行中' },
+                { value: '2', text: '已完成' },
+                { value: '3', text: '暂停' },
+                { value: '4', text: '上传中' },
+                { value: '5', text: '上传失败' }
+            ];
+
+            const getStatusText = (value) => {
+                const status = statusOptions.find(s => s.value === value);
+                return status ? status.text : '全部状态';
+            };
+
+            // 设置过滤器：支持按数字状态码或者按字符串旧值（active/completed/inactive）过滤
+            const setFilter = (value) => {
+                currentFilter.value = value;
+                showStatusDropdown.value = false;
+            };
+
+            const showConfirmDialog = (task) => {
+                emit('show-confirm', task);
+            };
+
+            const showTranslationProgress = (taskId) => {
+                emit('show-progress', taskId);
+            };
+
+            const showTaskSelectedFiles = (task) => {
+                emit('show-task-files', task);
+            };
+
+            const showTaskUserTerms = (task) => {
+                emit('show-task-terms', task);
+            };
+
+            return {
+                currentFilter,
+                currentSearch,
+                filteredTasks,
+                showStatusDropdown,
+                statusOptions,
+                getStatusText,
+                setFilter,
+                toggleTaskStatus,
+                deleteTask,
+                saveTaskEdit,
+                showConfirmDialog,
+                showTranslationProgress,
+                showTaskSelectedFiles,
+                showTaskUserTerms
+            };
+        }
+    };
+
+    // 组件：任务表单 - 已选文件放在按钮下方
+    const TaskForm = {
+        template: `
+          <section class="form-section-ai-management">
+            <h2 style="color: #ff7e5f">添加翻译任务</h2>
+            <div class="form-content-ai-management">
+              <div class="form-body-ai-management">
+                <form @submit.prevent="saveTask">
+                  <div class="form-group-ai-management">
+                    <label for="task-name-ai-management">
+                      任务名称
+                      <span class="tooltip-icon" @mouseover="showTooltip($event, '为您的翻译任务设置一个易于识别的名称')" @mouseout="hideTooltip">?</span>
+                    </label>
+                    <input type="text" id="task-name-ai-management" class="form-control-ai-management" v-model="newTask.name" placeholder="例如：产品手册翻译" required>
+                  </div>
+
+                  <div class="form-group-ai-management">
+                    <label>
+                      自选术语
+                      <span class="tooltip-icon" @mouseover="showTooltip($event, '选择或搜索翻译中需要使用的专业术语')" @mouseout="hideTooltip">?</span>
+                    </label>
+                    <div class="combo-search" id="terms-combo-search">
+                      <input type="text" class="combo-search-input" id="terms-search" placeholder="搜索或选择术语..."
+                             v-model="termsSearch"
+                             @input="filterTerms"
+                             @focus="showTermsDropdown = true"
+                             @blur="onTermsBlur">
+                      <span class="combo-search-icon" :class="{ active: showTermsDropdown }" @click="showTermsDropdown = !showTermsDropdown">▼</span>
+                      <div class="combo-search-dropdown" id="terms-dropdown" v-show="showTermsDropdown">
+                        <div class="combo-search-item"
+                             v-for="term in filteredTermOptions"
+                             :key="term.id"
+                             :class="{ selected: selectedTerms.includes(term.id) }"
+                             @mousedown="addTerm(term)">
+                          {{ term.name }}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="selected-terms" id="selected-terms">
+                      <span class="term-tag" v-for="term in selectedTerms" :key="term">
+                        {{ term.name }}<span class="remove-term" @click="removeTerm(term)">×</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="form-group-ai-management">
+                    <label>
+                      目标语言
+                      <span class="tooltip-icon" @mouseover="showTooltip($event, '选择翻译的目标语言')" @mouseout="hideTooltip">?</span>
+                    </label>
+                    <div class="combo-search" id="language-combo-search">
+                      <input type="text" class="combo-search-input" id="language-search" placeholder="搜索或选择语言..."
+                             v-model="languageSearch"
+                             @input="filterLanguages"
+                             @focus="showLanguageDropdown = true"
+                             @blur="onLanguageBlur">
+                      <span class="combo-search-icon" :class="{ active: showLanguageDropdown }" @click="showLanguageDropdown = !showLanguageDropdown">▼</span>
+                      <div class="combo-search-dropdown" id="language-dropdown" v-show="showLanguageDropdown">
+                        <div class="combo-search-item"
+                             v-for="lang in filteredLanguageOptions"
+                             :key="lang.code"
+                             :class="{ selected: currentLanguage === lang.name }"
+                             @mousedown="selectLanguage(lang)">
+                          {{ lang.name }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-group-ai-management">
+                    <label for="process-count-ai-management">
+                      翻译进程数量
+                      <span class="tooltip-icon" @mouseover="showTooltip($event, '设置翻译任务的并发进程数量，默认值为6')" @mouseout="hideTooltip">?</span>
+                    </label>
+                    <input type="number" id="process-count-ai-management" class="form-control-ai-management" v-model.number="newTask.processCount" min="1" max="20" required>
+                  </div>
+
+                  <div class="checkbox-group-ai-management">
+                    <input type="checkbox" id="generate-terms-ai-management" v-model="newTask.generateTerms">
+                    <label for="generate-terms-ai-management">生成术语表</label>
+                    <span class="tooltip-icon" @mouseover="showTooltip($event, '是否在翻译完成后生成术语表')" @mouseout="hideTooltip">?</span>
+                  </div>
+
+                  <div class="form-group-ai-management glossary-name-container" :class="{ show: newTask.generateTerms }">
+                    <input type="text" id="glossary-name-ai-management" class="form-control-ai-management" v-model="newTask.glossaryName" placeholder="例如：产品手册术语表" :required="newTask.generateTerms">
+                  </div>
+
+                  <div class="user-terms-container" :class="{ show: currentUserTerms.length > 0 }">
+                    <div class="user-terms-title">
+                      用户术语<span class="expand-terms-icon" @click="showUserTermsModal">⛶</span>
+                    </div>
+                    <div class="user-terms-grid" id="user-terms-grid">
+                      <div class="user-term-pair" v-for="(term, index) in currentUserTerms.slice(0, 5)" :key="index">
+                        <div class="user-term-original">
+                          <div class="user-term-text">{{ term.original }}</div>
+                        </div>
+                        <div class="user-term-arrow">→</div>
+                        <div class="user-term-translation">
+                          <div class="user-term-text">{{ term.translation }}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="button-group-ai-management">
+                    <button type="button" class="btn-ai-management btn-secondary-ai-management" @click="selectFiles">选择文件</button>
+                    <button type="submit" class="btn-ai-management btn-primary-ai-management">保存任务</button>
+                  </div>
+
+                  <!-- 已选文件容器移动到按钮组下方 -->
+                  <div class="selected-files-container" :class="{ show: currentSelectedFiles.length > 0 }">
+                    <div class="selected-files-title">
+                      已选文件<span class="expand-files-icon" @click="showSelectedFilesModal">⛶</span>
+                    </div>
+                    <div class="selected-files-list" id="selected-files-list">
+                      <div v-if="currentSelectedFiles.length === 0" class="files-empty-state">
+                        <div class="files-empty-icon">📄</div>
+                        <div class="files-empty-text">暂无已选文件</div>
+                      </div>
+                      <div v-else class="selected-file-item" v-for="file in currentSelectedFiles" :key="file.id">
+<!--                        <div :class="['file-icon', getFileIconClass(file.type)]">-->
+<!--                          {{ getFileIcon(file.type) }}-->
+<!--                        </div>-->
+                        <div class="file-info">
+                          <div class="file-name" :title="file.name">{{ file.name }}</div>
+                          <div class="file-meta">
+                            <span class="file-type">{{ getFileTypeText(file.type) }}</span>
+                            <span class="file-status" :class="translationStatusClasses[file.translationStatus]">
+                              {{ translationStatusMap[file.translationStatus] }}
+                            </span>
+                          </div>
+                        </div>
+                        <button class="remove-file-btn" @click="removeSelectedFile(file.id)">×</button>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </section>
+        `,
+        setup(props, { emit }) {
+            const { showTooltip, hideTooltip } = useTooltip();
+            const { termOptions, languageOptions, selectedTerms, currentLanguage, addTerm, removeTerm } = useTermsAndLanguages();
+
+            const newTask = reactive({
+                name: '',
+                processCount: 6,
+                generateTerms: false,
+                glossaryName: ''
+            });
+
+            const currentSelectedFiles = ref([]);
+            const currentUserTerms = ref([]);
+            const showTermsDropdown = ref(false);
+            const showLanguageDropdown = ref(false);
+            const termsSearch = ref('');
+            const languageSearch = ref('');
+
+            const translationStatusMap = {
+                "已翻译": "翻译完成",
+                "翻译中": "正在翻译",
+                "未翻译": "等待翻译"
+            };
+
+            const translationStatusClasses = {
+                "已翻译": "status-translated",
+                "翻译中": "status-translating",
+                "未翻译": "status-not-translated"
+            };
+
+            const filteredTermOptions = computed(() => {
+                if (!termsSearch.value) return termOptions.value;
+                return termOptions.value.filter(term =>
+                    term.toLowerCase().includes(termsSearch.value.toLowerCase())
+                );
+            });
+
+            const filteredLanguageOptions = computed(() => {
+                if (!languageSearch.value) return languageOptions.value;
+                return languageOptions.value.filter(lang =>
+                    lang.name.toLowerCase().includes(languageSearch.value.toLowerCase())
+                );
+            });
+
+            const filterTerms = (event) => {
+                termsSearch.value = event.target.value;
+            };
+
+            const filterLanguages = (event) => {
+                languageSearch.value = event.target.value;
+            };
+
+            const selectLanguage = (lang) => {
+                currentLanguage.value = lang.code;
+                languageSearch.value = lang.name;
+                showLanguageDropdown.value = false;
+            };
+
+            const handleAddTerm = (term) => {
+                addTerm(term);
+                termsSearch.value = '';
+            };
+
+            const onTermsBlur = () => {
+                setTimeout(() => {
+                    showTermsDropdown.value = false;
+                }, 200);
+            };
+
+            const onLanguageBlur = () => {
+                setTimeout(() => {
+                    showLanguageDropdown.value = false;
+                }, 200);
+            };
+
+            const showSelectedFilesModal = () => {
+                emit('show-selected-files', currentSelectedFiles.value);
+            };
+
+            const showUserTermsModal = () => {
+                emit('show-user-terms', currentUserTerms.value);
+            };
+
+            const removeSelectedFile = (fileId) => {
+                currentSelectedFiles.value = currentSelectedFiles.value.filter(file => file.id !== fileId);
+            };
+
+            // 获取文件图标类名
+            const getFileIconClass = (fileType) => {
+                const typeMap = {
+                    'pdf': 'pdf',
+                    'doc': 'docx',
+                    'docx': 'docx',
+                    'xlsx': 'xlsx',
+                    'xls': 'xlsx',
+                    'pptx': 'pptx',
+                    'ppt': 'pptx',
+                    'txt': 'txt',
+                    'jpg': 'img',
+                    'jpeg': 'img',
+                    'png': 'img',
+                    'gif': 'img'
+                };
+                return typeMap[fileType] || 'default';
+            };
+
+            // 获取文件图标
+            const getFileIcon = (fileType) => {
+                const iconMap = {
+                    'pdf': '📕',
+                    'doc': '📘',
+                    'docx': '📘',
+                    'xlsx': '📊',
+                    'xls': '📊',
+                    'pptx': '📑',
+                    'ppt': '📑',
+                    'txt': '📄',
+                    'jpg': '🖼',
+                    'jpeg': '🖼',
+                    'png': '🖼',
+                    'gif': '🖼'
+                };
+                return iconMap[fileType] || '📁';
+            };
+
+            // 获取文件类型文本
+            const getFileTypeText = (fileType) => {
+                const typeMap = {
+                    'pdf': 'PDF',
+                    'doc': 'Word',
+                    'docx': 'Word',
+                    'xlsx': 'Excel',
+                    'xls': 'Excel',
+                    'pptx': 'PowerPoint',
+                    'ppt': 'PowerPoint',
+                    'txt': 'Text',
+                    'jpg': 'Image',
+                    'jpeg': 'Image',
+                    'png': 'Image',
+                    'gif': 'Image'
+                };
+                return typeMap[fileType] || 'File';
+            };
+
+            const selectFiles = async () => {
+                try {
+                    // 调用JavaFX控制器的方法
+                    const result = await window.TranslatingController.chooseFiles();
+
+                    if (!result) {
+                        // 用户取消了选择
+                        return;
+                    }
+
+                    // 解析返回的JSON字符串
+                    const filePaths = JSON.parse(result);
+
+                    // 为每个文件路径创建文件对象
+                    const newFiles = filePaths.map((path, index) => {
+                        const fileId = Date.now() + index;
+                        const fileName = getFileNameFromPath(path);
+                        const fileExtension = fileName.split('.').pop().toLowerCase();
+
+                        // 根据文件扩展名设置翻译状态
+                        let translationStatus = "未翻译";
+                        if (fileExtension === 'txt') {
+                            translationStatus = "翻译中";
+                        }
+
+                        return {
+                            id: fileId,
+                            name: fileName,
+                            path: path,
+                            type: fileExtension,
+                            folderName: getFolderFromPath(path),
+                            translationStatus: translationStatus,
+                            hasImages: fileExtension === 'docx' ? "是" : "否"
+                        };
+                    });
+
+                    // 将新文件添加到已选文件列表
+                    currentSelectedFiles.value = [...currentSelectedFiles.value, ...newFiles];
+                } catch (error) {
+                    console.error('文件选择错误:', error);
+                    alert('文件选择失败，请重试');
+                }
+            };
+
+            const getFileNameFromPath = (path) => {
+                if (!path) return '未知文件';
+                const parts = path.split(/[\\/]/);
+                return parts.length > 0 ? parts[parts.length - 1] : '未知文件';
+            };
+
+            const getFolderFromPath = (path) => {
+                if (!path) return '未知文件夹';
+                const parts = path.split(/[\\/]/);
+                return parts.length > 1 ? parts[parts.length - 2] : '根目录';
+            };
+
+            const saveTask = () => {
+                if (!newTask.name || !currentLanguage.value) {
+                    window.ShowMessageController.showWarningMessage('请填写任务名称并选择目标语言');
+                    return;
+                }
+                if (newTask.generateTerms && !newTask.glossaryName) {
+                    window.ShowMessageController.showWarningMessage('请填写术语表名称');
+                    return;
+                }
+
+                // 获取文件的绝对路径列表
+                const filePaths = currentSelectedFiles.value.map(file => file.path);
+                let taskRequestInfo = {
+                    taskName: newTask.name,
+                    termGroupIds: selectedTerms.value.map(term => term.id),
+                    targetLang: currentLanguage.value,
+                    processCount: newTask.processCount,
+                    generateTermTable: newTask.generateTerms,
+                    generateTermTableName: newTask.glossaryName,
+                    filePath: filePaths // 提交文件绝对路径列表
+                };
+
+                try {
+                    window.ShowMessageController.showWarningMessage("dahdha");
+                    window.ShowMessageController.showWarningMessage(JSON.stringify(taskRequestInfo));
+                    let taskResponseInfo = window.TranslatingController.createTask(JSON.stringify(taskRequestInfo));
+                    // emit('add-task', JSON.parse(taskResponseInfo));
+
+                    // 重置表单
+                    // newTask.name = '';
+                    // newTask.processCount = 6;
+                    // newTask.generateTerms = false;
+                    // newTask.glossaryName = '';
+                    // selectedTerms.value = [];
+                    // currentLanguage.value = '';
+                    // currentSelectedFiles.value = [];
+                    // currentUserTerms.value = [];
+                    // termsSearch.value = '';
+                    // languageSearch.value = '';
+                } catch (e) {
+                    window.ShowMessageController.showWarningMessage(e);
+                }
+            };
+
+            return {
+                newTask,
+                currentSelectedFiles,
+                currentUserTerms,
+                selectedTerms,
+                currentLanguage,
+                showTermsDropdown,
+                showLanguageDropdown,
+                termsSearch,
+                languageSearch,
+                filteredTermOptions,
+                filteredLanguageOptions,
+                translationStatusMap,
+                translationStatusClasses,
+                showTooltip,
+                hideTooltip,
+                filterTerms,
+                filterLanguages,
+                selectLanguage,
+                addTerm: handleAddTerm,
+                removeTerm,
+                onTermsBlur,
+                onLanguageBlur,
+                showSelectedFilesModal,
+                showUserTermsModal,
+                removeSelectedFile,
+                getFileIconClass,
+                getFileIcon,
+                getFileTypeText,
+                selectFiles,
+                saveTask
+            };
+        }
+    };
+
+    // 主应用组件
+    const App = {
+        template: `
+          <div class="container-ai-management">
+            <TaskForm
+                @show-selected-files="showSelectedFilesModal($event)"
+                @show-user-terms="showUserTermsModal($event)"
+                @add-task="addTask" />
+
+            <TaskList
+                @show-confirm="showConfirmDialog($event)"
+                @show-progress="showTranslationProgressModal($event)"
+                @show-task-files="showTaskSelectedFilesModal($event)"
+                @show-task-terms="showTaskUserTermsModal($event)" />
+          </div>
+
+          <div id="selected-files-modal" class="selected-files-modal" :class="{ show: showSelectedFiles }" @click="hideSelectedFilesModal">
+            <div class="selected-files-modal-container" @click.stop>
+              <div class="selected-files-modal-header">
+                <h2 class="selected-files-modal-title">已选文件详情</h2>
+                <button class="close-selected-files-btn" @click="hideSelectedFilesModal">×</button>
+              </div>
+              <div class="selected-files-modal-body">
+                <div class="selected-files-grid" id="selected-files-grid">
+                  <div v-if="!currentSelectedFiles || currentSelectedFiles.length === 0" class="file-empty-state">
+                    <div class="file-empty-icon">📄</div>
+                    <p>暂无已选文件</p>
+                  </div>
+                  <div v-else class="selected-file-item-modal"
+                       v-for="file in currentSelectedFiles"
+                       :key="file.id"
+                       @mouseenter="showFileDetailTooltip(file, $event.currentTarget)"
+                       @mouseleave="hideFileDetailTooltip">
+                    <div class="selected-file-info-modal">
+                      <div class="selected-file-name-modal">{{ file.name }}</div>
+                      <div class="selected-file-status-modal" :class="translationStatusClasses[file.translationStatus]">
+                        {{ translationStatusMap[file.translationStatus] }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="user-terms-modal" class="user-terms-modal" :class="{ show: showUserTerms }" @click="hideUserTermsModal">
+            <div class="user-terms-modal-container" @click.stop>
+              <div class="user-terms-modal-header">
+                <h2 class="user-terms-modal-title">用户术语详情</h2>
+                <button class="close-user-terms-btn" @click="hideUserTermsModal">×</button>
+              </div>
+              <div class="user-terms-modal-body">
+                <div class="user-terms-modal-grid" id="user-terms-modal-grid">
+                  <div v-if="!currentUserTerms || currentUserTerms.length === 0" class="file-empty-state">
+                    <div class="file-empty-icon">📚</div>
+                    <p>暂无用户术语</p>
+                  </div>
+                  <div v-else class="user-term-pair-modal" v-for="term in currentUserTerms" :key="term.original">
+                    <div class="user-term-original-modal">
+                      <div class="user-term-text-modal">{{ term.original }}</div>
+                    </div>
+                    <div class="user-term-arrow-modal">→</div>
+                    <div class="user-term-translation-modal">
+                      <div class="user-term-text-modal">{{ term.translation }}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="translation-progress-overlay" class="translation-progress-overlay" :class="{ show: showTranslationProgress }" @click="hideTranslationProgressModal"></div>
+
+          <div id="translation-progress-modal" class="translation-progress-modal" :class="{ show: showTranslationProgress }">
+            <div class="progress-monitor-container">
+              <div class="progress-sidebar">
+                <div class="progress-list" id="processList">
+                  <div class="progress-item"
+                       v-for="process in translationProcesses"
+                       :key="process.id"
+                       :class="{ active: selectedProcessId === process.id }"
+                       @click="selectProcess(process.id)">
+                    <div class="progress-item-header">
+                      <div class="progress-item-title">{{ process.title }}</div>
+                      <span class="progress-item-status status-translating">翻译中</span>
+                    </div>
+                    <div class="progress-item-file">
+                      <svg class="file-icon-small" viewBox="0 0 24 24">
+                        <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                      </svg>
+                      {{ process.fileName }}
+                    </div>
+                    <div class="mini-progress">
+                      <div class="mini-progress-fill" :style="{ width: process.progress + '%' }"></div>
+                    </div>
+                    <div class="progress-item-stats">
+                      <span>进度: {{ process.progress }}%</span>
+                      <span>字数: {{ process.translatedWords }}/{{ process.translatedWords + process.remainingWords }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="progress-content-area">
+                <div class="progress-content-body" id="contentBody">
+                  <div class="translation-content">
+                    <h4>
+                      <svg class="file-icon" viewBox="0 0 24 24" style="width: 16px; height: 16px;">
+                        <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M12,6A6,6 0 0,0 6,12A6,6 0 0,0 12,18A6,6 0 0,0 18,12A6,6 0 0,0 12,6M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8Z"/>
+                      </svg>
+                      当前翻译内容
+                    </h4>
+                    <div class="translation-text">{{ selectedProcess ? selectedProcess.content : '' }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="custom-confirm-modal" class="custom-confirm-modal" :class="{ show: showConfirm }" @click="hideConfirmDialog">
+            <div class="confirm-dialog" @click.stop>
+              <div class="confirm-title">
+                <i>⚠</i>
+                <span>确认删除</span>
+              </div>
+              <div class="confirm-message" id="confirm-message">
+                您确定要删除任务"{{ pendingDeleteTask ? pendingDeleteTask.name : '' }}"吗？此操作无法撤销。
+              </div>
+              <div class="confirm-actions">
+                <button class="confirm-btn confirm-cancel" @click="hideConfirmDialog">取消</button>
+                <button class="confirm-btn confirm-delete" @click="confirmDelete">确认删除</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="global-tooltip" class="tooltip"></div>
+          <div id="file-detail-tooltip" class="file-detail-tooltip"></div>
+        `,
+        components: {
+            TaskForm,
+            TaskList
+        },
+        setup() {
+            const { tasks, addTask, deleteTask, pendingDeleteId } = useTaskManager();
+            const { translationProcesses, selectedProcessId, selectedProcess, selectProcess } = useTranslationProgress();
+            const { showTooltip, hideTooltip } = useTooltip();
+
+            const showSelectedFiles = ref(false);
+            const showUserTerms = ref(false);
+            const showTranslationProgress = ref(false);
+            const showConfirm = ref(false);
+
+            const currentSelectedFiles = ref([]);
+            const currentUserTerms = ref([]);
+            const pendingDeleteTask = ref(null);
+
+            const translationStatusMap = {
+                "已翻译": "翻译完成",
+                "翻译中": "正在翻译",
+                "未翻译": "等待翻译"
+            };
+
+            const translationStatusClasses = {
+                "已翻译": "status-translated",
+                "翻译中": "status-translating",
+                "未翻译": "status-not-translated"
+            };
+
+            const showSelectedFilesModal = (files) => {
+                currentSelectedFiles.value = files;
+                showSelectedFiles.value = true;
+            };
+
+            const hideSelectedFilesModal = () => {
+                showSelectedFiles.value = false;
+                currentSelectedFiles.value = [];
+            };
+
+            const showUserTermsModal = (terms) => {
+                currentUserTerms.value = terms;
+                showUserTerms.value = true;
+            };
+
+            const hideUserTermsModal = () => {
+                showUserTerms.value = false;
+                currentUserTerms.value = [];
+            };
+
+            const showTranslationProgressModal = (taskId) => {
+                showTranslationProgress.value = true;
+            };
+
+            const hideTranslationProgressModal = () => {
+                showTranslationProgress.value = false;
+            };
+
+            const showConfirmDialog = (task) => {
+                pendingDeleteTask.value = task;
+                showConfirm.value = true;
+            };
+
+            const hideConfirmDialog = () => {
+                showConfirm.value = false;
+                pendingDeleteTask.value = null;
+            };
+
+            const confirmDelete = () => {
+                if (pendingDeleteTask.value) {
+                    deleteTask(pendingDeleteTask.value.id);
+                    hideConfirmDialog();
+                }
+            };
+
+            const showTaskSelectedFilesModal = (task) => {
+                currentSelectedFiles.value = task.selectedFiles || [];
+                showSelectedFiles.value = true;
+            };
+
+            const showTaskUserTermsModal = (task) => {
+                currentUserTerms.value = task.userTerms || [];
+                showUserTerms.value = true;
+            };
+
+            const showFileDetailTooltip = (file, element) => {
+                const tooltip = document.getElementById('file-detail-tooltip');
+                if (!tooltip) return;
+
+                const fileTypeMap = {
+                    'pdf': 'PDF文档',
+                    'doc': 'Word文档',
+                    'docx': 'Word文档',
+                    'xlsx': 'Excel表格',
+                    'psd': '设计文件',
+                    'img': '图像文件',
+                    'zip': '压缩文件',
+                    'txt': '文本文件',
+                    'epub': '电子书文件'
+                };
+
+                const fileTypeText = fileTypeMap[file.type] || '未知类型';
+
+                tooltip.innerHTML = `
+                  <div class="file-detail-item">
+                    <span class="file-detail-label">文件名称:</span>
+                    <span class="file-detail-value">${file.name}</span>
+                  </div>
+                  <div class="file-detail-item">
+                    <span class="file-detail-label">文件类型:</span>
+                    <span class="file-detail-value">${fileTypeText}</span>
+                  </div>
+                  <div class="file-detail-item">
+                    <span class="file-detail-label">文件路径:</span>
+                    <span class="file-detail-value">${file.path}</span>
+                  </div>
+                  <div class="file-detail-item">
+                    <span class="file-detail-label">翻译状态:</span>
+                    <span class="file-detail-value ${translationStatusClasses[file.translationStatus]}">${file.translationStatus}</span>
+                  </div>
+                  <div class="file-detail-item">
+                    <span class="file-detail-label">包含图片:</span>
+                    <span class="file-detail-value">${file.hasImages}</span>
+                  </div>
+                `;
+
+                const rect = element.getBoundingClientRect();
+                const tooltipHeight = tooltip.offsetHeight;
+                const tooltipWidth = tooltip.offsetWidth;
+
+                let top = rect.top - tooltipHeight - 10;
+                let left = rect.left;
+
+                if (top < 10) {
+                    top = rect.bottom + 10;
+                }
+
+                if (left + tooltipWidth > window.innerWidth - 10) {
+                    left = window.innerWidth - tooltipWidth - 10;
+                }
+
+                tooltip.style.top = top + 'px';
+                tooltip.style.left = left + 'px';
+                tooltip.classList.add('visible');
+            };
+
+            const hideFileDetailTooltip = () => {
+                const tooltip = document.getElementById('file-detail-tooltip');
+                if (tooltip) {
+                    tooltip.classList.remove('visible');
+                }
+            };
+
+            return {
+                tasks,
+                translationProcesses,
+                selectedProcessId,
+                selectedProcess,
+                showSelectedFiles,
+                showUserTerms,
+                showTranslationProgress,
+                showConfirm,
+                currentSelectedFiles,
+                currentUserTerms,
+                pendingDeleteTask,
+                translationStatusMap,
+                translationStatusClasses,
+                addTask,
+                selectProcess,
+                showSelectedFilesModal,
+                hideSelectedFilesModal,
+                showUserTermsModal,
+                hideUserTermsModal,
+                showTranslationProgressModal,
+                hideTranslationProgressModal,
+                showConfirmDialog,
+                hideConfirmDialog,
+                confirmDelete,
+                showTaskSelectedFilesModal,
+                showTaskUserTermsModal,
+                showFileDetailTooltip,
+                hideFileDetailTooltip,
+                showTooltip,
+                hideTooltip
+            };
+        }
+    };
+
+    // 创建Vue应用
+    const app = createApp(App);
+    app.mount('#app');
+</script>
+</body>
+</html>
